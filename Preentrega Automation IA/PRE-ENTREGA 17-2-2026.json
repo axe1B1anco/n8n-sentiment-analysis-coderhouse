@@ -1,0 +1,345 @@
+{
+  "name": "PRE-ENTREGA 17-2-2026",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Trigger\nChequea cada 1 minuto si hay un registro nuevo en google sheet.",
+        "height": 288,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "3a88ce0a-8131-42e0-b083-0b0f31d52953",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Normalización de datos\nSe renombran las variables-nombres de columnas.",
+        "height": 320,
+        "width": 224,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "a6622e1b-b089-4537-aac1-b861e07039c6",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1hn0j1a4c1-EXes6dFPYJoaGHRizxwvVM3cx4DOF2Nas",
+          "mode": "list",
+          "cachedResultName": "Encuesta de satisfaccion(respuestas)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hn0j1a4c1-EXes6dFPYJoaGHRizxwvVM3cx4DOF2Nas/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 883202929,
+          "mode": "list",
+          "cachedResultName": "Respuestas de formulario 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hn0j1a4c1-EXes6dFPYJoaGHRizxwvVM3cx4DOF2Nas/edit#gid=883202929"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        0
+      ],
+      "id": "ab8f4366-331f-4175-a235-f7b8d8deb9de",
+      "name": "Google Sheet  Encuesta de Satisfaccion",
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "9qgnBauK1tAtjaiX",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "115d181e-69fb-408d-9c2b-e2a255bc54c3",
+              "name": "nombre de cliente",
+              "value": "={{ $json['Nombre y Apellido:'] }}",
+              "type": "string"
+            },
+            {
+              "id": "6c26e0eb-9ceb-4c19-895a-ebe2bd982b21",
+              "name": "email",
+              "value": "={{ $json['Dirección de correo electrónico'] }}",
+              "type": "string"
+            },
+            {
+              "id": "e7d5041c-4093-4206-baec-4135a8b46e56",
+              "name": "=puntuacion",
+              "value": "={{Number($json[\"Como fue su experiencia con PESCATODO S.A\\n(1: Muy Mala // 5: Muy Buena)\"])}}",
+              "type": "number"
+            },
+            {
+              "id": "b442c9cf-b6de-4673-8369-1dc80c69a590",
+              "name": "comentario",
+              "value": "={{ $json['Déjenos un comentario de su experiencia'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "5f21ffdd-f900-4c13-b1cc-2d87c7034a81",
+      "name": "Normalizacion"
+    },
+    {
+      "parameters": {
+        "content": "## Integracion de API\nMetodo POST a la API.\nEvaluacion sentimiento en texto.\n",
+        "height": 288,
+        "width": 256,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        176,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "e4087b13-cb35-4edb-95e6-9a2a21c095cc",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Condicion\nSi el comentario es Negativo entonces envia mail, sino no hace nada.\nse  aplica un sort  para quedarse con el valor  mas alto.\n",
+        "height": 368,
+        "width": 224,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        464,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "9adb6bc5-603b-4137-98f3-45b568196a4e",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Envio de Mail\nSe envia una notificacion por mail para informar que el cliente esta insatisfecho.",
+        "height": 320,
+        "width": 224,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        720,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "93551b29-b5a5-4e2f-924c-9cf347c85cb3",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/hf-inference/models/finiteautomata/beto-sentiment-analysis",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "huggingFaceApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "inputs",
+              "value": "={{ $json.comentario }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        256,
+        0
+      ],
+      "id": "9b2fe194-b3d8-4f95-84dc-daf3f6883bac",
+      "name": "Llamado a la API",
+      "retryOnFail": true,
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "Qv92OwYKjABL9Sux",
+          "name": "HuggingFaceApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e2725e40-f20d-4eb6-8e4a-d2123bfb2156",
+              "leftValue": "={{ $json.sort((a, b) => b.score - a.score)[0].label }}",
+              "rightValue": "NEG",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "771267bd-ee46-452f-89a2-018a02d40dec",
+              "leftValue": "={{ $('Normalizacion').item.json.puntuacion }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        528,
+        0
+      ],
+      "id": "8b2e76e6-91ed-4cbb-a568-4bbd88f87dd8",
+      "name": "Condicional"
+    },
+    {
+      "parameters": {
+        "sendTo": "laloblanco.o@gmail.com",
+        "subject": "CLIENTE NO SATISFECHO! ⚠️",
+        "emailType": "text",
+        "message": "=El cliente {{ $('Normalizacion').item.json['nombre de cliente'] }} no se encuentra satisfecho ⚠️.\n\nSu puntuacion fue: {{ $('Normalizacion').item.json.puntuacion }}\nSu comentario fue: {{ $('Normalizacion').item.json.comentario }}\n\nPor favor comunicarse urgente para averiguar cual fue el problema y encontrar una solucion a la brevedad.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        784,
+        -16
+      ],
+      "id": "5b77cccb-7d93-4a21-be25-06dc4b7ca6d8",
+      "name": "Envio de mail",
+      "webhookId": "202c44bf-9020-4ab6-95c1-8a84655247d0",
+      "retryOnFail": true,
+      "executeOnce": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8qkIqHz4SYIoCoy4",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheet  Encuesta de Satisfaccion": {
+      "main": [
+        [
+          {
+            "node": "Normalizacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizacion": {
+      "main": [
+        [
+          {
+            "node": "Llamado a la API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamado a la API": {
+      "main": [
+        [
+          {
+            "node": "Condicional",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Condicional": {
+      "main": [
+        [
+          {
+            "node": "Envio de mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1a8cda1e-bfc2-4aad-ac7b-a771a3456ae8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f0bfc6304191912633681e167d61fb341038b78c9f617653dc65395987b3b4ec"
+  },
+  "id": "Dq4gfxQB2errs8Ht",
+  "tags": []
+}
